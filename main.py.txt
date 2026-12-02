@@ -1,4 +1,3 @@
-
 # Proyecto: LimaSalud Responde-PE (Evaluación Final)
 # Gestión de expedientes de emergencia con arreglos paralelos, búsqueda,
 # ordenamiento por prioridad y persistencia en archivo.
@@ -23,3 +22,55 @@ def validar_prioridad(valor):
     if limpio in PRIORIDADES_VALIDAS:
         return limpio
     return None
+
+
+def registrar_emergencia():
+    """Registra un nuevo expediente validando código único, campos y prioridad."""
+    print("\n--- REGISTRO DE EMERGENCIA ---")
+    cod = normalizar_texto(input("Ingrese código de emergencia (ej. EXP-01): ")).upper()
+
+    if not cod:
+        print("Error: El código de emergencia es obligatorio.")
+        return
+
+    if cod in codigos:
+        print("Error: El código de emergencia ya está registrado.")
+        return
+
+    pac = normalizar_texto(input("Ingrese nombre del paciente: "))
+    rec = normalizar_texto(input("Ingrese recurso requerido (ej. Ambulancia, Camilla): "))
+    pri_raw = input("Ingrese prioridad (Alta / Media / Baja): ")
+    pri = validar_prioridad(pri_raw)
+
+    if not pac or not rec:
+        print("Error: El nombre del paciente y el recurso son obligatorios.")
+        return
+
+    if pri is None:
+        print("Error: Prioridad inválida. Use Alta, Media o Baja.")
+        return
+
+    codigos.append(cod)
+    pacientes.append(pac)
+    recursos.append(rec)
+    prioridades.append(pri)
+    print(f"Expediente {cod} registrado correctamente con prioridad {pri}.")
+
+
+def buscar_emergencia():
+    """Busca y muestra un expediente por su código único."""
+    print("\n--- BUSCAR EXPEDIENTE ---")
+    if not codigos:
+        print("No hay expedientes registrados aún.")
+        return
+
+    buscado = normalizar_texto(input("Ingrese el código de emergencia a buscar: ")).upper()
+    if buscado in codigos:
+        i = codigos.index(buscado)
+        print("\n[RESULTADO ENCONTRADO]")
+        print(f"Código    : {codigos[i]}")
+        print(f"Paciente  : {pacientes[i]}")
+        print(f"Recurso   : {recursos[i]}")
+        print(f"Prioridad : {prioridades[i]}")
+    else:
+        print("El código ingresado no se encuentra en el sistema.")
