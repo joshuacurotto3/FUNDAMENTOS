@@ -1,109 +1,25 @@
-# Proyecto: LimaSalud Responde-PE 
+
+# Proyecto: LimaSalud Responde-PE (Evaluación Final)
+# Gestión de expedientes de emergencia con arreglos paralelos, búsqueda,
+# ordenamiento por prioridad y persistencia en archivo.
+
+PRIORIDADES_VALIDAS = {"Alta": 1, "Media": 2, "Baja": 3}
+ARCHIVO_EXCEL = "expedientes_emergencia.xlsx"
+
 codigos = []
 pacientes = []
 recursos = []
 prioridades = []
 
-def registrar_emergencia():
-    print("\n--- REGISTRO DE EMERGENCIA ---")
-    cod = input("Ingrese codigo de emergencia (ej. EXP-01): ").strip().upper()
-    
-    if cod in codigos:
-        print("Error: El código de emergencia ya está registrado.")
-        return
-        
-    pac = input("Ingrese nombre del paciente: ").strip()
-    rec = input("Ingrese recurso requerido (Ej. Ambulancia): ").strip()
-    pri = input("Ingrese prioridad (Alta/Media/Baja): ").strip().capitalize()
-    
-    if not cod or not pac or not rec:
-        print("Error: Hay campos obligatorios vacios. No se registro.")
-        return
-    
-    codigos.append(cod)
-    pacientes.append(pac)
-    recursos.append(rec)
-    prioridades.append(pri)
-    print("¡Expediente registrado correctamente!")
 
-def buscar_emergencia():
-    print("\n--- BUSCAR EXPEDIENTE ---")
-    if not codigos:
-        print("No hay expedientes registrados aun.")
-        return
-        
-    buscado = input("Ingrese el codigo de emergencia a buscar: ").strip().upper()
-    
-    if buscado in codigos:
-        i = codigos.index(buscado)
-        print("\n[RESULTADO ENCONTRADO]")
-        print(f"Codigo   : {codigos[i]}")
-        print(f"Paciente : {pacientes[i]}")
-        print(f"Recurso  : {recursos[i]}")
-        print(f"Prioridad: {prioridades[i]}")
-    else:
-        print("El codigo ingresado no se encuentra en el sistema.")
+def normalizar_texto(texto):
+    """Limpia espacios extra y normaliza cadenas de caracteres."""
+    return " ".join(texto.strip().split())
 
-def exportar_y_descargar_excel():
-    print("\n--- EXPORTAR Y DESCARGAR EXCEL ---")
-    if not codigos:
-        print("No hay expedientes para exportar.")
-        return False
 
-    try:
-        from openpyxl import Workbook
-        from google.colab import files
-        
-        nombre_archivo = "expedientes_emergencia.xlsx"
-        libro = Workbook()
-        hoja = libro.active
-        hoja.title = "Emergencias"
-
-        # Cabecera de la tabla en Excel
-        hoja.append(["Codigo", "Paciente", "Recurso", "Prioridad"])
-
-        # Carga rápida de los arreglos paralelos
-        for i in range(len(codigos)):
-            hoja.append([codigos[i], pacientes[i], recursos[i], prioridades[i]])
-
-        libro.save(nombre_archivo)
-        print("¡Archivo Excel generado se descargo!")
-        
-        # Dispara la descarga instantánea y finaliza la celda
-        files.download(nombre_archivo)
-        return True
-
-    except Exception as error:
-        print("No se pudo crear o descargar el archivo Excel:", error)
-        return False
-
-def menu_principal():
-    while True:
-        print("\n==============================")
-        print("    LIMASALUD RESPONDE-PE     ")
-        print("==============================")
-        print("1. Registrar expediente")
-        print("2. Buscar expediente por codigo")
-        print("3. Salir sin exportar")
-        print("4. Exportar y descargar registros en EXCEL")
-        
-        opcion = input("Seleccione una opcion (1-4): ").strip()
-        
-        if opcion == "1":
-            registrar_emergencia()
-        elif opcion == "2":
-            buscar_emergencia()
-        elif opcion == "3":
-            print("Saliendo del sistema sin exportar. ¡Hasta luego!")
-            break
-        elif opcion == "4":
-            exito = exportar_y_descargar_excel()
-            if exito:
-                print("¡Sistema finalizado con éxito!")
-                break # Cierra el programa para que la descarga inicie al instante
-        else:
-            print("Opcion invalida. Por favor ingrese un numero del 1 al 4.")
-
-if __name__ == "__main__":
-    menu_principal()
-#listo
+def validar_prioridad(valor):
+    """Normaliza y valida que la prioridad sea Alta, Media o Baja."""
+    limpio = normalizar_texto(valor).capitalize()
+    if limpio in PRIORIDADES_VALIDAS:
+        return limpio
+    return None
