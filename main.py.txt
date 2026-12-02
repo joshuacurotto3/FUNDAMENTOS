@@ -74,3 +74,43 @@ def buscar_emergencia():
         print(f"Prioridad : {prioridades[i]}")
     else:
         print("El código ingresado no se encuentra en el sistema.")
+
+
+def listar_expedientes():
+    """Muestra todos los expedientes registrados en consola."""
+    print("\n--- LISTADO DE EXPEDIENTES ---")
+    if not codigos:
+        print("No hay expedientes registrados aún.")
+        return
+
+    for i in range(len(codigos)):
+        print(
+            f"{i + 1}. [{prioridades[i]}] Código: {codigos[i]} | "
+            f"Paciente: {pacientes[i]} | Recurso: {recursos[i]}"
+        )
+
+
+def ordenar_por_prioridad():
+    """Ordena los arreglos paralelos según prioridad (Alta -> Media -> Baja) usando selección."""
+    print("\n--- ORDENAR EXPEDIENTES POR PRIORIDAD ---")
+    n = len(codigos)
+    if n <= 1:
+        print("No hay suficientes expedientes para ordenar.")
+        return
+
+    for i in range(n - 1):
+        idx_min = i
+        for j in range(i + 1, n):
+            peso_actual = PRIORIDADES_VALIDAS[prioridades[j]]
+            peso_min = PRIORIDADES_VALIDAS[prioridades[idx_min]]
+            if peso_actual < peso_min:
+                idx_min = j
+
+        if idx_min != i:
+            codigos[i], codigos[idx_min] = codigos[idx_min], codigos[i]
+            pacientes[i], pacientes[idx_min] = pacientes[idx_min], pacientes[i]
+            recursos[i], recursos[idx_min] = recursos[idx_min], recursos[i]
+            prioridades[i], prioridades[idx_min] = prioridades[idx_min], prioridades[i]
+
+    print("Expedientes ordenados por prioridad (Alta -> Media -> Baja).")
+    listar_expedientes()
